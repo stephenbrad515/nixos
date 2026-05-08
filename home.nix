@@ -7,27 +7,39 @@
   home.homeDirectory = "/home/sbradbury";
   home.stateVersion = "25.11";
 
+
   programs.bash = {
-     enable = true;
-     shellAliases = {
-      # nrs = "sudo nixos-rebuild switch";
-       wtf = "What The Fuck";
+    enable = true;
+    
+    # Define your aliases here specifically for Bash
+    shellAliases = {
+      hass-logs = "journalctl -u home-assistant -f";
+      ll = "ls -lha";
+      nrs = "sudo nixos-rebuild switch";
+    };
+   #bashrcExtra = ''
+   # fastfetch
+   #'';
 
-     };
-     #bashrcExtra = ''
-      # if [ -z "$PS1" ]; then exit; fi
-       #fastfetch
-      #'';
 
-     #initExtra = ''
-      # export PS1='\[\e[38;5;34m\]\u\[\e[0m\]@\[\e[38;5;196m\]\h\[\e[0m\]:\[\e[38;5;189m\]\w\[\e[0m\] \[\e[38;5;34m>'
-     #'';
-};
+    # Extra commands to run when an interactive shell starts
+    initExtra = ''
+      # Custom greeting or logic
+      echo "$(whoami) on Dell Optiplex"
 
-  home.file."dotfiles/bat/config".text = ''
-    --theme="Nord"
-    --style="numbers,changes,grid"
-    --paging=auto
-  '';
+      # Only run fastfetch if the shell is interactive
+      if [[ $- == *i* ]]; then
+        fastfetch
+      fi
+      
+      # Example: Add a custom function
+      function hass_backup() {
+        tar -cvzf ~/hass-backup-$(date +%F).tar.gz /var/lib/hass
+      }
+    '';
 
+    # Configure Bash history
+    historyControl = [ "ignoredups" "ignorespace" ];
+    historySize = 10000;
+  };
 }
